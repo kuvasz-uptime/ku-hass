@@ -39,6 +39,16 @@ API_TCP_MONITORS = f"{API_BASE}/tcp-monitors"
 API_DNS_MONITORS = f"{API_BASE}/dns-monitors"
 API_DOCKER_MONITORS = f"{API_BASE}/docker-monitors"
 
+# Paged lists, available since Kuvasz 4.6.0. The v2 lists above are deprecated,
+# but they stay the fallback for older instances.
+API_V3_BASE = "/api/v3"
+API_V3_HTTP_MONITORS = f"{API_V3_BASE}/http-monitors"
+API_V3_PUSH_MONITORS = f"{API_V3_BASE}/push-monitors"
+API_V3_ICMP_MONITORS = f"{API_V3_BASE}/icmp-monitors"
+API_V3_TCP_MONITORS = f"{API_V3_BASE}/tcp-monitors"
+API_V3_DNS_MONITORS = f"{API_V3_BASE}/dns-monitors"
+API_V3_DOCKER_MONITORS = f"{API_V3_BASE}/docker-monitors"
+
 MONITOR_TYPE_HTTP = "http"
 MONITOR_TYPE_PUSH = "push"
 MONITOR_TYPE_ICMP = "icmp"
@@ -47,5 +57,8 @@ MONITOR_TYPE_DNS = "dns"
 MONITOR_TYPE_DOCKER = "docker"
 
 UPTIME_STATUS_UP = "UP"
+
+CONNECTIVITY_STATE_UP = "UP"
+CONNECTIVITY_STATE_DOWN = "DOWN"
 
 SSL_STATUS_INVALID = "INVALID"

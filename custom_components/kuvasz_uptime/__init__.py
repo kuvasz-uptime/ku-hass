@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import callback
@@ -27,6 +27,7 @@ from .entity import (
     server_device_identifier,
     server_device_info,
 )
+from .monitor_types import monitor_label
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -78,12 +79,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: KuvaszConfigEntry) -> bo
             server_version = version
             dev_reg.async_update_device(server_device.id, sw_version=version)
         _remove_stale_devices(hass, entry, coordinator.data.monitors)
+        _rename_monitor_devices(hass, entry, coordinator.data.monitors)
 
     entry.async_on_unload(coordinator.async_add_listener(_async_sync_devices))
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+def _rename_monitor_devices(
+    hass: HomeAssistant, entry: KuvaszConfigEntry, monitors: list[dict[str, Any]]
+) -> None:
+    """
+    Follow display name changes in Kuvasz.
+
+    Only the integration's own name is updated: a name the user gave the device
+    in Home Assistant is kept in name_by_user, which wins over it.
+    """
+    dev_reg = dr.async_get(hass)
+    for monitor in monitors:
+        device = dev_reg.async_get_device(
+            identifiers={
+                monitor_device_identifier(
+                    entry.entry_id, monitor["_type"], monitor["id"]
+                )
+            }
+        )
+        label = monitor_label(monitor)
+        if device is not None and device.name != label:
+            dev_reg.async_update_device(device.id, name=label)
 
 
 def _remove_stale_devices(

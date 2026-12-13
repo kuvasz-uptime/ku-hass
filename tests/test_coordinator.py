@@ -698,3 +698,25 @@ class TestDockerCoordinator:
 
         assert "docker" in _requested_type_keys(client)
         assert "docker_60" in coordinator.data.stats
+
+
+class TestConnectivity:
+    async def test_connectivity_check_is_kept(self, hass):
+        client = _make_client(monitors=[])
+        coordinator = KuvaszCoordinator(
+            hass, make_config_entry(hass), client, scan_interval=30
+        )
+
+        await coordinator.async_refresh()
+
+        assert coordinator.data.connectivity == SETTINGS_RESPONSE["connectivityCheck"]
+
+    async def test_older_versions_report_no_connectivity(self, hass):
+        client = _make_client(monitors=[], settings=SETTINGS_RESPONSE_NO_DOCKER)
+        coordinator = KuvaszCoordinator(
+            hass, make_config_entry(hass), client, scan_interval=30
+        )
+
+        await coordinator.async_refresh()
+
+        assert coordinator.data.connectivity is None

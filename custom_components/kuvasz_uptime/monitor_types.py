@@ -12,6 +12,12 @@ from .const import (
     API_ICMP_MONITORS,
     API_PUSH_MONITORS,
     API_TCP_MONITORS,
+    API_V3_DNS_MONITORS,
+    API_V3_DOCKER_MONITORS,
+    API_V3_HTTP_MONITORS,
+    API_V3_ICMP_MONITORS,
+    API_V3_PUSH_MONITORS,
+    API_V3_TCP_MONITORS,
     MONITOR_TYPE_DNS,
     MONITOR_TYPE_DOCKER,
     MONITOR_TYPE_HTTP,
@@ -29,7 +35,10 @@ class MonitorType:
     """Everything that varies between the Kuvasz monitor types."""
 
     key: str
+    # The v2 path, still used for single monitors, their stats and patches, and
+    # for the list itself on instances that predate the paged v3 lists.
     api_path: str
+    paged_api_path: str
     device_label: str
     read_only_setting: str
     # Types introduced after the oldest supported Kuvasz release. Their
@@ -41,18 +50,21 @@ MONITOR_TYPES: tuple[MonitorType, ...] = (
     MonitorType(
         key=MONITOR_TYPE_HTTP,
         api_path=API_HTTP_MONITORS,
+        paged_api_path=API_V3_HTTP_MONITORS,
         device_label="HTTP",
         read_only_setting="areHttpMonitorsReadOnly",
     ),
     MonitorType(
         key=MONITOR_TYPE_PUSH,
         api_path=API_PUSH_MONITORS,
+        paged_api_path=API_V3_PUSH_MONITORS,
         device_label="Push",
         read_only_setting="arePushMonitorsReadOnly",
     ),
     MonitorType(
         key=MONITOR_TYPE_ICMP,
         api_path=API_ICMP_MONITORS,
+        paged_api_path=API_V3_ICMP_MONITORS,
         device_label="ICMP",
         read_only_setting="areIcmpMonitorsReadOnly",
         optional=True,
@@ -60,6 +72,7 @@ MONITOR_TYPES: tuple[MonitorType, ...] = (
     MonitorType(
         key=MONITOR_TYPE_TCP,
         api_path=API_TCP_MONITORS,
+        paged_api_path=API_V3_TCP_MONITORS,
         device_label="TCP",
         read_only_setting="areTcpMonitorsReadOnly",
         optional=True,
@@ -67,6 +80,7 @@ MONITOR_TYPES: tuple[MonitorType, ...] = (
     MonitorType(
         key=MONITOR_TYPE_DNS,
         api_path=API_DNS_MONITORS,
+        paged_api_path=API_V3_DNS_MONITORS,
         device_label="DNS",
         read_only_setting="areDnsMonitorsReadOnly",
         optional=True,
@@ -74,6 +88,7 @@ MONITOR_TYPES: tuple[MonitorType, ...] = (
     MonitorType(
         key=MONITOR_TYPE_DOCKER,
         api_path=API_DOCKER_MONITORS,
+        paged_api_path=API_V3_DOCKER_MONITORS,
         device_label="Docker",
         read_only_setting="areDockerMonitorsReadOnly",
         optional=True,
@@ -90,6 +105,17 @@ def monitor_key(monitor_type: str, monitor_id: int) -> str:
     Saved monitor selections, stats lookups and device identifiers all use it.
     """
     return f"{monitor_type}_{monitor_id}"
+
+
+def monitor_label(monitor: Mapping[str, Any]) -> str:
+    """
+    Return the name a monitor is shown by: its display name, if it has one.
+
+    Kuvasz 4.8.0 added display names, which it shows everywhere instead of the
+    unique name, so the devices follow suit.
+    """
+    label: str = monitor.get("displayName") or monitor["name"]
+    return label
 
 
 def _editability(settings: Mapping[str, Any]) -> Mapping[str, Any]:

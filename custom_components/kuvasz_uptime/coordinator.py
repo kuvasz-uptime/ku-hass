@@ -40,7 +40,7 @@ _MAX_PARALLEL_STATS_REQUESTS = 4
 class KuvaszCoordinatorData:
     """Holds all fetched Kuvasz data."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         monitors: list[dict[str, Any]],
         stats: dict[str, dict[str, Any]],
@@ -48,6 +48,7 @@ class KuvaszCoordinatorData:
         read_only_types: frozenset[str] = frozenset(),
         version_info: dict[str, Any] | None = None,
         update_checks_enabled: bool = False,
+        connectivity: dict[str, Any] | None = None,
     ) -> None:
         """Initialize coordinator data with monitors, stats and read-only types."""
         self.monitors = monitors
@@ -57,10 +58,30 @@ class KuvaszCoordinatorData:
         self.read_only_types = read_only_types
         self.version_info: dict[str, Any] = version_info or {}
         self.update_checks_enabled = update_checks_enabled
+        # The instance's own outbound connectivity check. None on versions that
+        # don't report it.
+        self.connectivity = connectivity
 
     def monitor(self, monitor_type: str, monitor_id: int) -> dict[str, Any]:
         """Return the given monitor's data, or empty dict if it no longer exists."""
         return self._monitors_by_key.get((monitor_type, monitor_id), {})
+
+    def update_monitor(
+        self, monitor_type: str, monitor_id: int, changes: dict[str, Any]
+    ) -> None:
+        """
+        Apply a change Kuvasz has accepted, until the next refresh confirms it.
+
+        The monitor is replaced with an updated copy, so that the data fetched
+        earlier is never changed under whoever else holds it.
+        """
+        key = (monitor_type, monitor_id)
+        current = self._monitors_by_key.get(key)
+        if current is None:
+            return
+        updated = {**current, **changes}
+        self._monitors_by_key[key] = updated
+        self.monitors = [updated if m is current else m for m in self.monitors]
 
     def monitor_stats(self, monitor_type: str, monitor_id: int) -> dict[str, Any]:
         """Return stats dict for the given monitor, or empty dict if unavailable."""
@@ -137,6 +158,7 @@ class KuvaszCoordinator(DataUpdateCoordinator[KuvaszCoordinatorData]):
             read_only_types=read_only_monitor_types(settings),
             version_info=settings.get("versionInfo"),
             update_checks_enabled=app_settings.get("updateChecksEnabled", False),
+            connectivity=settings.get("connectivityCheck"),
         )
 
     async def _fetch_stats(

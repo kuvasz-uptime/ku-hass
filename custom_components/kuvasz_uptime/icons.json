@@ -6,6 +6,12 @@
         "state": {
           "off": "mdi:pause-circle"
         }
+      },
+      "in_maintenance": {
+        "default": "mdi:wrench-clock",
+        "state": {
+          "off": "mdi:wrench-check"
+        }
       }
     },
     "sensor": {
@@ -20,6 +26,9 @@
       },
       "average_memory_usage": {
         "default": "mdi:memory"
+      },
+      "restart_count": {
+        "default": "mdi:restart"
       },
       "ssl_valid_until": {
         "default": "mdi:certificate"

@@ -350,3 +350,66 @@ class TestEntryLifecycle:
         assert entry.runtime_data is not coordinator_before
         assert entry.runtime_data.update_interval.total_seconds() == 120
         assert [m["id"] for m in entry.runtime_data.data.monitors] == [1]
+
+
+class TestDisplayNames:
+    def _device(self, hass, entry, key):
+        return dr.async_get(hass).async_get_device_by_identifier(
+            (DOMAIN, f"{entry.entry_id}_{key}"), entry.entry_id
+        )
+
+    async def test_device_is_named_after_the_display_name(self, hass):
+        entry = await setup_full_integration(hass, [Platform.BINARY_SENSOR])
+
+        assert self._device(hass, entry, "docker_60").name == "Postgres"
+        assert self._device(hass, entry, "http_1").name == "My Website"
+
+    async def test_device_follows_display_name_changes(self, hass):
+        entry = await setup_full_integration(hass, [Platform.BINARY_SENSOR])
+        coordinator = entry.runtime_data
+
+        coordinator.client.get_all_monitors.return_value = [
+            {**m, "displayName": "Shop"}
+            if m["_type"] == "http" and m["id"] == 1
+            # Removing a display name falls back to the name.
+            else {**m, "displayName": None}
+            if m["_type"] == "docker"
+            else dict(m)
+            for m in MONITORS
+        ]
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+        assert self._device(hass, entry, "http_1").name == "Shop"
+        assert self._device(hass, entry, "docker_60").name == "My Container"
+
+    async def test_name_given_by_the_user_is_kept(self, hass):
+        entry = await setup_full_integration(hass, [Platform.BINARY_SENSOR])
+        coordinator = entry.runtime_data
+        dev_reg = dr.async_get(hass)
+        device = self._device(hass, entry, "http_1")
+        dev_reg.async_update_device(device.id, name_by_user="Front page")
+
+        coordinator.client.get_all_monitors.return_value = [
+            {**m, "displayName": "Shop"}
+            if m["_type"] == "http" and m["id"] == 1
+            else dict(m)
+            for m in MONITORS
+        ]
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+        device = self._device(hass, entry, "http_1")
+        assert device.name == "Shop"
+        assert device.name_by_user == "Front page"
+
+    async def test_entity_ids_stay_on_the_name(self, hass):
+        entry = await setup_full_integration(hass, [Platform.BINARY_SENSOR])
+        ent_reg = er.async_get(hass)
+
+        entity_id = ent_reg.async_get_entity_id(
+            "binary_sensor",
+            DOMAIN,
+            f"{DOMAIN}_{entry.entry_id}_docker_60_uptime_status",
+        )
+        assert entity_id == "binary_sensor.kuvasz_docker_my_container_uptime_status"

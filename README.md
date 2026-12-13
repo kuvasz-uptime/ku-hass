@@ -9,33 +9,40 @@ Each monitor from your Kuvasz Uptime instance becomes a device in Home Assistant
 
 ## Features
 
-| Entity               | Type                           | Monitors                                                |
-|----------------------|--------------------------------|---------------------------------------------------------|
-| Uptime Status        | Binary sensor (`connectivity`) | HTTP, Push, ICMP, TCP, DNS, Docker                      |
-| SSL Status           | Binary sensor (`safety`)       | HTTP (when SSL check is enabled)                        |
-| Enabled              | Binary sensor                  | HTTP, Push, ICMP, TCP, DNS, Docker                      |
-| Enabled              | Switch                         | HTTP, Push, ICMP, TCP, DNS, Docker (writable only)      |
-| Uptime Ratio         | Sensor (`%`)                   | HTTP, Push, ICMP, TCP, DNS, Docker                      |
-| Average Latency      | Sensor (`ms`, `duration`)      | HTTP; ICMP, TCP, DNS (when metrics history is enabled)  |
-| Average Packet Loss  | Sensor (`%`)                   | ICMP (when metrics history is enabled)                  |
-| Average CPU Usage    | Sensor (`%`)                   | Docker (when metrics history is enabled)                |
-| Average Memory Usage | Sensor (`MiB`, `data_size`)    | Docker (when metrics history is enabled)                |
-| SSL Valid Until      | Sensor (`timestamp`)           | HTTP (when SSL check is enabled)                        |
-| Last Heartbeat       | Sensor (`timestamp`)           | Push                                                    |
-| Server version       | Update                         | Integration (when update checks are enabled)            |
+| Entity                | Type                           | Monitors                                               |
+|-----------------------|--------------------------------|--------------------------------------------------------|
+| Uptime Status         | Binary sensor (`connectivity`) | HTTP, Push, ICMP, TCP, DNS, Docker                     |
+| SSL Status            | Binary sensor (`safety`)       | HTTP (when SSL check is enabled)                       |
+| Enabled               | Binary sensor                  | HTTP, Push, ICMP, TCP, DNS, Docker                     |
+| In Maintenance        | Binary sensor                  | HTTP, Push, ICMP, TCP, DNS, Docker                     |
+| Enabled               | Switch                         | HTTP, Push, ICMP, TCP, DNS, Docker (writable only)     |
+| Uptime Ratio          | Sensor (`%`)                   | HTTP, Push, ICMP, TCP, DNS, Docker                     |
+| Average Latency       | Sensor (`ms`, `duration`)      | HTTP; ICMP, TCP, DNS (when metrics history is enabled) |
+| Average Packet Loss   | Sensor (`%`)                   | ICMP (when metrics history is enabled)                 |
+| Average CPU Usage     | Sensor (`%`)                   | Docker (when metrics history is enabled)               |
+| Average Memory Usage  | Sensor (`MiB`, `data_size`)    | Docker (when metrics history is enabled)               |
+| Restart Count         | Sensor                         | Docker                                                 |
+| SSL Valid Until       | Sensor (`timestamp`)           | HTTP (when SSL check is enabled)                       |
+| Last Heartbeat        | Sensor (`timestamp`)           | Push                                                   |
+| Outbound Connectivity | Binary sensor (`connectivity`) | Integration                                            |
+| Server version        | Update                         | Integration (when update checks are enabled)           |
 
 **Uptime binary sensor** is `on` when the monitor is `UP` and `off` otherwise. Extra attributes:
 
-| Attribute                                                                                                                                                                                                                              | Monitors                           |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------|
-| `uptime_status_started_at`, `last_uptime_check`, `failure_count_threshold`, `uptime_error`, `created_at`, `updated_at`                                                                                                                 | HTTP, Push, ICMP, TCP, DNS, Docker |
-| `next_uptime_check`, `uptime_check_interval`                                                                                                                                                                                           | HTTP, ICMP, TCP, DNS, Docker       |
-| `url`, `request_method`, `follow_redirects`, `force_no_cache`, `latency_history_enabled`, `expected_status_codes`, `response_time_threshold_millis`, `expected_keyword`, `expected_keyword_case_sensitive`, `expected_keyword_negated` | HTTP                               |
-| `next_expected_heartbeat`, `heartbeat_interval`, `grace_period`                                                                                                                                                                        | Push                               |
-| `host`, `packet_count`, `timeout_seconds`, `packet_loss_threshold`, `metrics_history_enabled`                                                                                                                                          | ICMP                               |
-| `host`, `port`, `timeout_ms`, `latency_threshold_ms`, `metrics_history_enabled`                                                                                                                                                        | TCP                                |
-| `host`, `resolver_host`, `resolver_port`, `transport`, `record_matchers`, `expected_response_code`, `drift_detection_enabled`, `drift_record_types`, `timeout_ms`, `latency_threshold_ms`, `metrics_history_enabled`                   | DNS                                |
-| `docker_host`, `container`, `image`, `timeout_ms`, `metrics_history_enabled`                                                                                                                                                           | Docker                             |
+| Attribute                                                                                                                                                                                                                                    | Monitors                           |
+|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------|
+| `uptime_status_started_at`, `last_uptime_check`, `failure_count_threshold`, `uptime_error`, `created_at`, `updated_at`, `display_name`, `category`, `meta_values`                                                                            | HTTP, Push, ICMP, TCP, DNS, Docker |
+| `next_uptime_check`, `uptime_check_interval`                                                                                                                                                                                                 | HTTP, ICMP, TCP, DNS, Docker       |
+| `url`, `request_method`, `follow_redirects`, `force_no_cache`, `latency_history_enabled`, `expected_status_codes`, `response_time_threshold_millis`, `expected_keyword`, `expected_keyword_case_sensitive`, `expected_keyword_negated`       | HTTP                               |
+| `next_expected_heartbeat`, `heartbeat_interval`, `grace_period`, `heartbeat_history_enabled`                                                                                                                                                 | Push                               |
+| `host`, `packet_count`, `timeout_seconds`, `packet_loss_threshold`, `metrics_history_enabled`                                                                                                                                                | ICMP                               |
+| `host`, `port`, `timeout_ms`, `latency_threshold_ms`, `metrics_history_enabled`                                                                                                                                                              | TCP                                |
+| `host`, `resolver_host`, `resolver_port`, `transport`, `record_matchers`, `expected_response_code`, `include_all_sections`, `drift_detection_enabled`, `drift_record_types`, `timeout_ms`, `latency_threshold_ms`, `metrics_history_enabled` | DNS                                |
+| `docker_host`, `container`, `image`, `container_created_at`, `restart_alert_enabled`, `timeout_ms`, `metrics_history_enabled`                                                                                                                | Docker                             |
+
+`url`, `host` and `container` show what the monitor actually checks. Since Kuvasz 4.10.0 they can be templates that use the [meta values](https://kuvasz-uptime.dev/management/managing-monitors/#meta-values) of the monitor, e.g. `https://{{ metaValues.host }}/health`; the attributes then show the rendered value, e.g. `https://example.com/health`. If Kuvasz can't render the template, the template itself is shown, which helps to spot e.g. a typo in a key. `meta_values` holds the meta values themselves, e.g. `{"customer": "acme"}`, so automations can use them too. It's left out on HTTP monitors with a [sensitive URL](https://kuvasz-uptime.dev/management/http-monitors/#sensitive-url), as a meta value can fill in the secret of the URL. Every Home Assistant user can see the attributes, and they're kept in the history, so don't put secrets (e.g. the token of a request header) in the meta values of other monitors. The diagnostics only show the keys of the meta values, not their values.
+
+`display_name` (Kuvasz 4.8.0+), `category`, `meta_values` (4.10.0+) and the other attributes that a Kuvasz version doesn't report yet are `null`.
 
 For DNS monitors, `record_matchers` is a list of readable `"<record type> <match type> <value>"` strings, e.g. `["A CONTAINS 93.184.216.34"]`. An empty list means the monitor asserts nothing about the records themselves and only checks that the lookup returns `expected_response_code`: with the default `NOERROR` that makes it `UP` whenever the name resolves, while a monitor expecting `NXDOMAIN`, `SERVFAIL` or `REFUSED` (which Kuvasz only allows with no matchers) is `UP` in exactly the opposite case.
 
@@ -45,11 +52,19 @@ For Docker monitors, `image` is the image the container was created from, as the
 
 **SSL binary sensor** is `on` when the certificate is `INVALID` (problem detected) and `off` otherwise (`VALID` or `WILL_EXPIRE`). Extra attributes: `ssl_status`, `ssl_error`, `ssl_expiry_threshold`, `ssl_status_started_at`, `last_ssl_check`, `next_ssl_check`, `ssl_valid_until`.
 
+**In Maintenance binary sensor** is `on` while an active [maintenance window](https://kuvasz-uptime.dev/features/maintenance-windows/) covers the monitor. Extra attributes: `active_windows` (the names of the active windows), `ends_at` (when the last active window ends, `null` while a window without an end is running) and `next_start` (the next time a window starts). It's only created when your Kuvasz instance reports the maintenance state of the monitors.
+
+**Restart Count sensor** is how many times the restart policy of the container has restarted it, as the latest inspection reported it. A manual start or restart resets it to zero, which the sensor treats as a new cycle (`total_increasing`). It's only created when your Kuvasz instance reports it.
+
+**Outbound Connectivity binary sensor** belongs to the server device, and is `on` while your Kuvasz instance can reach the outside world. While it's `off`, Kuvasz suspends the checks of the monitors (except the ones that ignore the connectivity check), instead of marking them `DOWN`. Extra attributes: `checks_suspended`, `down_since`, `last_error`, `last_checked_at`. It's only created when your Kuvasz instance reports its connectivity.
+
 **Enabled binary sensor** reflects whether the monitor is currently enabled. It is present for every monitor regardless of whether the monitor type is writable.
 
 **Enabled switch** lets you pause and resume a monitor directly from Home Assistant. It is only created for monitor types that are writable in your Kuvasz instance. Read-only monitor types (e.g. managed via YAML/GitOps) only get the binary sensor.
 
 **Server version update entity** tracks the installed and latest available version of your Kuvasz instance. It belongs to the server device and takes its name. It is only created when update checks are enabled on your Kuvasz instance.
+
+A monitor device is named after the [display name](https://kuvasz-uptime.dev/management/http-monitors/#display-name) of the monitor if it has one, and follows its changes, unless you renamed the device in Home Assistant. The entity IDs always use the unique name of the monitor, so changing the display name doesn't break your automations.
 
 Every integration entry also has a server device, named after the entry (e.g. **Home Kuvasz**), which shows the installed Kuvasz version and links to your instance's web UI. The monitor devices are listed as connected through it.
 

@@ -81,8 +81,15 @@ class KuvaszEnabledSwitch(KuvaszMonitorEntity, SwitchEntity):
                 translation_domain=DOMAIN,
                 translation_key="enable_failed" if enabled else "disable_failed",
                 translation_placeholders={
-                    "monitor": self._monitor_name,
+                    "monitor": self._monitor_label,
                     "error": str(err),
                 },
             ) from err
+        # Show the change right away. The refresh confirms it, but one asked for
+        # shortly after the previous one (e.g. when switching back) waits out the
+        # coordinator's cooldown, which would show the old state for seconds.
+        self.coordinator.data.update_monitor(
+            self._monitor_type, self._monitor_id, {"enabled": enabled}
+        )
+        self.coordinator.async_update_listeners()
         await self.coordinator.async_request_refresh()

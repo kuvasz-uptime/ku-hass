@@ -35,5 +35,28 @@ async def test_secrets_and_logs_are_removed(hass, hass_client):
     docker = next(m for m in diagnostics["monitors"] if m["_type"] == "docker")
     assert docker["dockerHost"] == "**REDACTED**"
     assert "latencyLogs" not in diagnostics["stats"]["http_1"]
+    assert diagnostics["connectivity_check"]["targets"] == "**REDACTED**"
+    assert diagnostics["connectivity_check"]["state"] == "UP"
     assert "metricsLogs" not in diagnostics["stats"]["docker_60"]
     assert diagnostics["stats"]["http_1"]["latencyStats"]["averageLatencyInMs"] == 123
+
+
+async def test_meta_values_keep_only_their_keys(hass, hass_client):
+    """The keys help to debug a template; the values can be anything."""
+    entry = await setup_full_integration(hass, [])
+
+    diagnostics = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+
+    http = next(m for m in diagnostics["monitors"] if m["name"] == "My Website")
+    assert http["metaValues"] == {"host": "**REDACTED**", "customer": "**REDACTED**"}
+    # The rendered targets would repeat the values.
+    assert http["resolvedUrl"] == "**REDACTED**"
+    tcp = next(m for m in diagnostics["monitors"] if m["_type"] == "tcp")
+    assert tcp["metaValues"] == {}
+    assert tcp["resolvedHost"] == "**REDACTED**"
+    docker = next(m for m in diagnostics["monitors"] if m["_type"] == "docker")
+    assert docker["metaValues"] == {"app": "**REDACTED**"}
+    assert docker["resolvedContainer"] == "**REDACTED**"
+    # Older versions don't send meta values at all.
+    push = next(m for m in diagnostics["monitors"] if m["_type"] == "push")
+    assert "metaValues" not in push

@@ -1,6 +1,16 @@
 # serializer version: 1
 # name: test_diagnostics
   dict({
+    'connectivity_check': dict({
+      'checksSuspended': False,
+      'downSince': None,
+      'intervalSeconds': 60,
+      'lastCheckedAt': '2024-01-01T01:00:00Z',
+      'lastError': None,
+      'state': 'UP',
+      'targets': '**REDACTED**',
+      'timeoutSeconds': 5,
+    }),
     'coordinator': dict({
       'last_update_success': True,
       'update_interval_seconds': 30.0,
@@ -28,7 +38,9 @@
     'monitors': list([
       dict({
         '_type': 'http',
+        'category': 'Websites',
         'createdAt': '2024-01-01T00:00:00Z',
+        'displayName': None,
         'effectiveIntegrations': list([
         ]),
         'enabled': True,
@@ -43,17 +55,25 @@
         'followRedirects': True,
         'forceNoCache': False,
         'id': 1,
+        'inMaintenance': False,
         'integrations': list([
         ]),
         'lastSSLCheck': '2024-01-01T01:00:00Z',
         'lastUptimeCheck': '2024-01-01T01:00:00Z',
         'latencyHistoryEnabled': True,
+        'maintenanceWindows': list([
+        ]),
+        'metaValues': dict({
+          'customer': '**REDACTED**',
+          'host': '**REDACTED**',
+        }),
         'name': 'My Website',
         'nextSSLCheck': '2024-01-01T01:01:00Z',
         'nextUptimeCheck': '2024-01-01T01:01:00Z',
         'requestBody': None,
         'requestHeaders': '**REDACTED**',
         'requestMethod': 'GET',
+        'resolvedUrl': '**REDACTED**',
         'responseTimeThresholdMillis': None,
         'sensitiveUrl': False,
         'sslCheckEnabled': True,
@@ -73,7 +93,9 @@
       }),
       dict({
         '_type': 'http',
+        'category': 'Websites',
         'createdAt': '2024-01-01T00:00:00Z',
+        'displayName': None,
         'effectiveIntegrations': list([
         ]),
         'enabled': True,
@@ -88,17 +110,25 @@
         'followRedirects': True,
         'forceNoCache': False,
         'id': 2,
+        'inMaintenance': False,
         'integrations': list([
         ]),
         'lastSSLCheck': '2024-01-01T01:00:00Z',
         'lastUptimeCheck': '2024-01-01T01:00:00Z',
         'latencyHistoryEnabled': True,
+        'maintenanceWindows': list([
+        ]),
+        'metaValues': dict({
+          'customer': '**REDACTED**',
+          'host': '**REDACTED**',
+        }),
         'name': 'Down Service',
         'nextSSLCheck': '2024-01-01T01:01:00Z',
         'nextUptimeCheck': '2024-01-01T01:01:00Z',
         'requestBody': None,
         'requestHeaders': '**REDACTED**',
         'requestMethod': 'GET',
+        'resolvedUrl': '**REDACTED**',
         'responseTimeThresholdMillis': None,
         'sensitiveUrl': False,
         'sslCheckEnabled': True,
@@ -168,24 +198,51 @@
       }),
       dict({
         '_type': 'tcp',
+        'category': None,
         'createdAt': '2024-01-01T00:00:00Z',
+        'displayName': None,
         'effectiveIntegrations': list([
         ]),
         'enabled': True,
         'failureCountThreshold': 1,
         'host': '**REDACTED**',
         'id': 40,
-        'inMaintenance': False,
+        'inMaintenance': True,
         'integrations': list([
         ]),
         'lastUptimeCheck': '2024-01-01T01:00:00Z',
         'latencyThresholdMs': 1000,
         'maintenanceWindows': list([
+          dict({
+            'active': True,
+            'duration': 'PT2H',
+            'enabled': True,
+            'endsAt': '2024-01-01T02:30:00Z',
+            'global': False,
+            'id': 1,
+            'name': 'Database upgrade',
+            'nextStart': None,
+            'start': '2024-01-01T00:30:00Z',
+          }),
+          dict({
+            'active': False,
+            'cron': '0 3 * * *',
+            'duration': 'PT30M',
+            'enabled': True,
+            'endsAt': None,
+            'global': True,
+            'id': 2,
+            'name': 'Nightly backup',
+            'nextStart': '2024-01-02T03:00:00Z',
+          }),
         ]),
+        'metaValues': dict({
+        }),
         'metricsHistoryEnabled': True,
         'name': 'My Database',
         'nextUptimeCheck': '2024-01-01T01:01:00Z',
         'port': 5432,
+        'resolvedHost': '**REDACTED**',
         'statusPages': list([
         ]),
         'timeoutMs': 5000,
@@ -197,7 +254,9 @@
       }),
       dict({
         '_type': 'dns',
+        'category': None,
         'createdAt': '2024-01-01T00:00:00Z',
+        'displayName': None,
         'driftDetectionEnabled': True,
         'driftRecordTypes': list([
           'NS',
@@ -211,12 +270,15 @@
         'host': '**REDACTED**',
         'id': 50,
         'inMaintenance': False,
+        'includeAllSections': False,
         'integrations': list([
         ]),
         'lastUptimeCheck': '2024-01-01T01:00:00Z',
         'latencyThresholdMs': 1000,
         'maintenanceWindows': list([
         ]),
+        'metaValues': dict({
+        }),
         'metricsHistoryEnabled': True,
         'name': 'My Domain',
         'nextUptimeCheck': '2024-01-01T01:01:00Z',
@@ -232,6 +294,7 @@
             'value': '10 mail.example.com',
           }),
         ]),
+        'resolvedHost': '**REDACTED**',
         'resolverHost': '**REDACTED**',
         'resolverPort': 53,
         'statusPages': list([
@@ -247,8 +310,10 @@
       dict({
         '_type': 'docker',
         'category': None,
-        'container': 'postgres',
+        'container': '{{ metaValues.app }}',
+        'containerCreatedAt': '2024-01-01T00:00:00Z',
         'createdAt': '2024-01-01T00:00:00Z',
+        'displayName': 'Postgres',
         'dockerHost': '**REDACTED**',
         'effectiveIntegrations': list([
         ]),
@@ -263,9 +328,15 @@
         'lastUptimeCheck': '2024-01-01T01:00:00Z',
         'maintenanceWindows': list([
         ]),
+        'metaValues': dict({
+          'app': '**REDACTED**',
+        }),
         'metricsHistoryEnabled': True,
         'name': 'My Container',
         'nextUptimeCheck': '2024-01-01T01:01:00Z',
+        'resolvedContainer': '**REDACTED**',
+        'restartAlertEnabled': True,
+        'restartCount': 2,
         'statusPages': list([
         ]),
         'timeoutMs': 5000,

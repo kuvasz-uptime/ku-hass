@@ -147,6 +147,14 @@ SENSOR_DESCRIPTIONS: tuple[KuvaszSensorEntityDescription, ...] = (
         value_fn=_stat("memoryStats", "averageMemoryUsageBytes"),
     ),
     KuvaszSensorEntityDescription(
+        key="restart_count",
+        translation_key="restart_count",
+        # Kuvasz resets it to zero on a manual restart, which reads as a new cycle.
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        exists_fn=lambda m: m["_type"] == MONITOR_TYPE_DOCKER and "restartCount" in m,
+        value_fn=lambda m, _: m.get("restartCount"),
+    ),
+    KuvaszSensorEntityDescription(
         key="ssl_valid_until",
         translation_key="ssl_valid_until",
         device_class=SensorDeviceClass.TIMESTAMP,

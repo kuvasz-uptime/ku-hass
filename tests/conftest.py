@@ -32,10 +32,18 @@ def snapshot(snapshot):
 # API response fixtures (match Kuvasz DTO field names exactly)
 # ---------------------------------------------------------------------------
 
+# Kuvasz 4.10 monitors (HTTP, TCP, DNS, Docker) carry display names, categories,
+# meta values, the rendered target and the maintenance state. Push and ICMP keep
+# the shape of older versions, so that every new field is tested as optional.
+
 HTTP_MONITOR_UP = {
     "id": 1,
     "name": "My Website",
-    "url": "https://example.com",
+    "displayName": None,
+    "url": "https://{{ metaValues.host }}",
+    "resolvedUrl": "https://example.com",
+    "metaValues": {"host": "example.com", "customer": "acme"},
+    "category": "Websites",
     "sensitiveUrl": False,
     "uptimeCheckInterval": 60,
     "enabled": True,
@@ -70,6 +78,8 @@ HTTP_MONITOR_UP = {
     "expectedKeywordNegated": False,
     "effectiveIntegrations": [],
     "statusPages": [],
+    "maintenanceWindows": [],
+    "inMaintenance": False,
     "_type": "http",
 }
 
@@ -223,7 +233,11 @@ ICMP_MONITOR_STATS = {
 TCP_MONITOR_UP = {
     "id": 40,
     "name": "My Database",
+    "displayName": None,
     "host": "192.168.1.2",
+    "resolvedHost": "192.168.1.2",
+    "metaValues": {},
+    "category": None,
     "port": 5432,
     "uptimeCheckInterval": 60,
     "timeoutMs": 5000,
@@ -241,8 +255,31 @@ TCP_MONITOR_UP = {
     "integrations": [],
     "effectiveIntegrations": [],
     "statusPages": [],
-    "maintenanceWindows": [],
-    "inMaintenance": False,
+    "maintenanceWindows": [
+        {
+            "id": 1,
+            "name": "Database upgrade",
+            "enabled": True,
+            "global": False,
+            "active": True,
+            "start": "2024-01-01T00:30:00Z",
+            "duration": "PT2H",
+            "nextStart": None,
+            "endsAt": "2024-01-01T02:30:00Z",
+        },
+        {
+            "id": 2,
+            "name": "Nightly backup",
+            "enabled": True,
+            "global": True,
+            "active": False,
+            "cron": "0 3 * * *",
+            "duration": "PT30M",
+            "nextStart": "2024-01-02T03:00:00Z",
+            "endsAt": None,
+        },
+    ],
+    "inMaintenance": True,
     "_type": "tcp",
 }
 
@@ -251,6 +288,8 @@ TCP_MONITOR_DOWN = {
     "id": 41,
     "name": "Down Database",
     "uptimeStatus": "DOWN",
+    "maintenanceWindows": [],
+    "inMaintenance": False,
 }
 
 TCP_MONITOR_STATS = {
@@ -277,7 +316,11 @@ TCP_MONITOR_STATS = {
 DNS_MONITOR_UP = {
     "id": 50,
     "name": "My Domain",
+    "displayName": None,
     "host": "example.com",
+    "resolvedHost": "example.com",
+    "metaValues": {},
+    "category": None,
     "resolverHost": "1.1.1.1",
     "resolverPort": 53,
     "transport": "UDP",
@@ -286,6 +329,7 @@ DNS_MONITOR_UP = {
         {"recordType": "MX", "matchType": "EXACT", "value": "10 mail.example.com"},
     ],
     "expectedResponseCode": "NOERROR",
+    "includeAllSections": False,
     "driftDetectionEnabled": True,
     "driftRecordTypes": ["NS", "MX"],
     "uptimeCheckInterval": 60,
@@ -347,9 +391,15 @@ DNS_MONITOR_STATS = {
 DOCKER_MONITOR_UP = {
     "id": 60,
     "name": "My Container",
+    "displayName": "Postgres",
     "dockerHost": "local",
-    "container": "postgres",
+    "container": "{{ metaValues.app }}",
+    "resolvedContainer": "postgres",
+    "metaValues": {"app": "postgres"},
     "image": "postgres:17",
+    "restartCount": 2,
+    "containerCreatedAt": "2024-01-01T00:00:00Z",
+    "restartAlertEnabled": True,
     "uptimeCheckInterval": 60,
     "timeoutMs": 5000,
     "failureCountThreshold": 1,
@@ -377,7 +427,9 @@ DOCKER_MONITOR_DOWN = {
     **DOCKER_MONITOR_UP,
     "id": 61,
     "name": "Down Container",
+    "displayName": None,
     "image": None,
+    "restartCount": None,
     "uptimeStatus": "DOWN",
     "uptimeError": "No such container: postgres",
 }
@@ -423,6 +475,16 @@ SETTINGS_RESPONSE = {
             "areDockerMonitorsReadOnly": False,
         },
         "updateChecksEnabled": True,
+    },
+    "connectivityCheck": {
+        "targets": ["1.1.1.1:53", "8.8.8.8:53"],
+        "intervalSeconds": 60,
+        "timeoutSeconds": 5,
+        "state": "UP",
+        "checksSuspended": False,
+        "lastCheckedAt": "2024-01-01T01:00:00Z",
+        "downSince": None,
+        "lastError": None,
     },
 }
 

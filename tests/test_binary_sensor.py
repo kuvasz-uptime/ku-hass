@@ -311,14 +311,14 @@ class TestEnabledBinarySensor:
 
 class TestMultipleMonitors:
     async def test_mixed_monitor_types_entity_count(self, hass):
-        # HTTP (SSL enabled): 3 entities (uptime + enabled + ssl)
-        # Push: 2 entities (uptime + enabled)
-        # ICMP: 2 entities (uptime + enabled)
+        # HTTP (SSL enabled): 4 entities (uptime + enabled + ssl + maintenance)
+        # Push: 2 entities (uptime + enabled; no maintenance state reported)
+        # ICMP: 2 entities (uptime + enabled; no maintenance state reported)
         coordinator = _make_coordinator(
             hass, [HTTP_MONITOR_UP, PUSH_MONITOR_UP, ICMP_MONITOR_UP]
         )
         entities = await _setup_integration(hass, coordinator)
-        assert len(entities) == 7
+        assert len(entities) == 8
 
     async def test_entity_unique_ids_are_unique(self, hass):
         coordinator = _make_coordinator(
@@ -397,11 +397,13 @@ class TestTcpBinarySensor:
         uptime = next(e for e in entities if "_uptime_status" in e.unique_id)
         assert uptime.is_on is False
 
-    async def test_tcp_monitor_creates_uptime_and_enabled_sensors(self, hass):
+    async def test_tcp_monitor_creates_uptime_enabled_and_maintenance_sensors(
+        self, hass
+    ):
         coordinator = _make_coordinator(hass, [TCP_MONITOR_UP])
         entities = await _setup_integration(hass, coordinator)
 
-        assert len(entities) == 2
+        assert len(entities) == 3
 
     async def test_tcp_monitor_has_no_ssl_sensor(self, hass):
         coordinator = _make_coordinator(hass, [TCP_MONITOR_UP])
@@ -459,11 +461,13 @@ class TestDnsBinarySensor:
         uptime = next(e for e in entities if "_uptime_status" in e.unique_id)
         assert uptime.is_on is False
 
-    async def test_dns_monitor_creates_uptime_and_enabled_sensors(self, hass):
+    async def test_dns_monitor_creates_uptime_enabled_and_maintenance_sensors(
+        self, hass
+    ):
         coordinator = _make_coordinator(hass, [DNS_MONITOR_UP])
         entities = await _setup_integration(hass, coordinator)
 
-        assert len(entities) == 2
+        assert len(entities) == 3
 
     async def test_dns_monitor_has_no_ssl_sensor(self, hass):
         coordinator = _make_coordinator(hass, [DNS_MONITOR_UP])
@@ -556,11 +560,13 @@ class TestDockerBinarySensor:
         uptime = next(e for e in entities if "_uptime_status" in e.unique_id)
         assert uptime.is_on is False
 
-    async def test_docker_monitor_creates_uptime_and_enabled_sensors(self, hass):
+    async def test_docker_monitor_creates_uptime_enabled_and_maintenance_sensors(
+        self, hass
+    ):
         coordinator = _make_coordinator(hass, [DOCKER_MONITOR_UP])
         entities = await _setup_integration(hass, coordinator)
 
-        assert len(entities) == 2
+        assert len(entities) == 3
 
     async def test_docker_monitor_has_no_ssl_sensor(self, hass):
         coordinator = _make_coordinator(hass, [DOCKER_MONITOR_UP])
@@ -641,3 +647,246 @@ class TestAvailability:
         coordinator.last_update_success = False
 
         assert not any(e.available for e in entities)
+
+
+def _entity(entities, key):
+    return next(e for e in entities if e.unique_id.endswith(f"_{key}"))
+
+
+async def _uptime_attrs(hass, monitor):
+    coordinator = _make_coordinator(hass, [monitor])
+    entities = await _setup_integration(hass, coordinator)
+    return _entity(entities, "uptime_status").extra_state_attributes
+
+
+class TestTargetAttributes:
+    """`url`, `host` and `container` show the target with its meta values filled in."""
+
+    async def test_rendered_url_wins_over_the_template(self, hass):
+        attrs = await _uptime_attrs(hass, HTTP_MONITOR_UP)
+        assert attrs["url"] == "https://example.com"
+        assert "resolved_url" not in attrs
+
+    async def test_unrenderable_url_falls_back_to_the_template(self, hass):
+        attrs = await _uptime_attrs(hass, {**HTTP_MONITOR_UP, "resolvedUrl": None})
+        assert attrs["url"] == "https://{{ metaValues.host }}"
+
+    async def test_url_of_older_versions_is_shown_as_is(self, hass):
+        monitor = {k: v for k, v in HTTP_MONITOR_UP.items() if k != "resolvedUrl"}
+        monitor["url"] = "https://legacy.example.com"
+        attrs = await _uptime_attrs(hass, monitor)
+        assert attrs["url"] == "https://legacy.example.com"
+
+    async def test_sensitive_url_stays_hidden_when_rendered(self, hass):
+        attrs = await _uptime_attrs(hass, {**HTTP_MONITOR_UP, "sensitiveUrl": True})
+        assert "url" not in attrs
+
+    async def test_sensitive_url_hides_meta_values(self, hass):
+        """A meta value can fill in the secret of a sensitive URL."""
+        attrs = await _uptime_attrs(hass, {**HTTP_MONITOR_UP, "sensitiveUrl": True})
+        assert "meta_values" not in attrs
+        assert attrs["category"] == "Websites"
+
+    async def test_rendered_host_wins_over_the_template(self, hass):
+        monitor = {
+            **TCP_MONITOR_UP,
+            "host": "{{ metaValues.host }}",
+            "resolvedHost": "db.example.com",
+        }
+        attrs = await _uptime_attrs(hass, monitor)
+        assert attrs["host"] == "db.example.com"
+
+    async def test_unrenderable_host_falls_back_to_the_template(self, hass):
+        monitor = {**DNS_MONITOR_UP, "host": "{{ metaValues.x }}", "resolvedHost": None}
+        attrs = await _uptime_attrs(hass, monitor)
+        assert attrs["host"] == "{{ metaValues.x }}"
+
+    async def test_host_of_older_versions_is_shown_as_is(self, hass):
+        attrs = await _uptime_attrs(hass, ICMP_MONITOR_UP)
+        assert attrs["host"] == "192.168.1.1"
+
+    async def test_rendered_container_wins_over_the_template(self, hass):
+        attrs = await _uptime_attrs(hass, DOCKER_MONITOR_UP)
+        assert attrs["container"] == "postgres"
+
+    async def test_unrenderable_container_falls_back_to_the_template(self, hass):
+        attrs = await _uptime_attrs(
+            hass, {**DOCKER_MONITOR_UP, "resolvedContainer": None}
+        )
+        assert attrs["container"] == "{{ metaValues.app }}"
+
+
+class TestNewMonitorAttributes:
+    async def test_display_name_category_and_meta_values(self, hass):
+        attrs = await _uptime_attrs(hass, {**HTTP_MONITOR_UP, "displayName": "Shop"})
+        assert attrs["display_name"] == "Shop"
+        assert attrs["category"] == "Websites"
+        assert attrs["meta_values"] == {"host": "example.com", "customer": "acme"}
+
+    async def test_older_versions_report_none(self, hass):
+        attrs = await _uptime_attrs(hass, PUSH_MONITOR_UP)
+        assert attrs["display_name"] is None
+        assert attrs["category"] is None
+        assert attrs["meta_values"] is None
+        assert attrs["heartbeat_history_enabled"] is None
+
+    async def test_push_heartbeat_history(self, hass):
+        attrs = await _uptime_attrs(
+            hass, {**PUSH_MONITOR_UP, "heartbeatHistoryEnabled": True}
+        )
+        assert attrs["heartbeat_history_enabled"] is True
+
+    async def test_dns_include_all_sections(self, hass):
+        attrs = await _uptime_attrs(
+            hass, {**DNS_MONITOR_UP, "includeAllSections": True}
+        )
+        assert attrs["include_all_sections"] is True
+
+    async def test_docker_restart_details(self, hass):
+        attrs = await _uptime_attrs(hass, DOCKER_MONITOR_UP)
+        assert attrs["container_created_at"] == "2024-01-01T00:00:00Z"
+        assert attrs["restart_alert_enabled"] is True
+
+
+def _window(name, *, active, ends_at=None, next_start=None):
+    return {"name": name, "active": active, "endsAt": ends_at, "nextStart": next_start}
+
+
+async def _maintenance(hass, monitor):
+    coordinator = _make_coordinator(hass, [monitor])
+    entities = await _setup_integration(hass, coordinator)
+    return _entity(entities, "in_maintenance")
+
+
+class TestMaintenanceBinarySensor:
+    async def test_not_created_for_older_versions(self, hass):
+        coordinator = _make_coordinator(hass, [PUSH_MONITOR_UP, ICMP_MONITOR_UP])
+        entities = await _setup_integration(hass, coordinator)
+        assert not [e for e in entities if "in_maintenance" in e.unique_id]
+
+    async def test_on_during_an_active_window(self, hass):
+        sensor = await _maintenance(hass, TCP_MONITOR_UP)
+        assert sensor.unique_id == "kuvasz_uptime_test_entry_tcp_40_in_maintenance"
+        assert sensor.entity_id == "binary_sensor.kuvasz_tcp_my_database_in_maintenance"
+        assert sensor.is_on is True
+        assert sensor.extra_state_attributes == {
+            "active_windows": ["Database upgrade"],
+            "ends_at": "2024-01-01T02:30:00+00:00",
+            "next_start": "2024-01-02T03:00:00+00:00",
+        }
+
+    async def test_off_without_windows(self, hass):
+        sensor = await _maintenance(hass, TCP_MONITOR_DOWN)
+        assert sensor.is_on is False
+        assert sensor.extra_state_attributes == {
+            "active_windows": [],
+            "ends_at": None,
+            "next_start": None,
+        }
+
+    async def test_unknown_state(self, hass):
+        sensor = await _maintenance(hass, {**TCP_MONITOR_UP, "inMaintenance": None})
+        assert sensor.is_on is None
+
+    async def test_ends_with_the_last_active_window(self, hass):
+        windows = [
+            _window("A", active=True, ends_at="2024-01-01T02:00:00Z"),
+            # Later instant, written in another timezone.
+            _window("B", active=True, ends_at="2024-01-01T04:00:00+02:00"),
+            _window("C", active=True, ends_at="2024-01-01T01:30:00Z"),
+        ]
+        sensor = await _maintenance(
+            hass, {**TCP_MONITOR_UP, "maintenanceWindows": windows}
+        )
+        attrs = sensor.extra_state_attributes
+        assert attrs["active_windows"] == ["A", "B", "C"]
+        assert attrs["ends_at"] == "2024-01-01T02:00:00+00:00"
+
+    async def test_no_end_while_a_manual_window_runs(self, hass):
+        windows = [
+            _window("Timed", active=True, ends_at="2024-01-01T02:00:00Z"),
+            _window("Manual", active=True),
+        ]
+        sensor = await _maintenance(
+            hass, {**TCP_MONITOR_UP, "maintenanceWindows": windows}
+        )
+        assert sensor.extra_state_attributes["ends_at"] is None
+
+    async def test_next_start_is_the_earliest(self, hass):
+        windows = [
+            _window("Weekly", active=False, next_start="2024-01-07T03:00:00Z"),
+            _window("Nightly", active=False, next_start="2024-01-02T03:00:00Z"),
+            _window("Done", active=False),
+        ]
+        sensor = await _maintenance(
+            hass,
+            {**TCP_MONITOR_UP, "inMaintenance": False, "maintenanceWindows": windows},
+        )
+        attrs = sensor.extra_state_attributes
+        assert attrs["active_windows"] == []
+        assert attrs["next_start"] == "2024-01-02T03:00:00+00:00"
+
+
+CONNECTIVITY_UP = {
+    "targets": ["1.1.1.1:53"],
+    "state": "UP",
+    "checksSuspended": False,
+    "lastCheckedAt": "2024-01-01T01:00:00Z",
+    "downSince": None,
+    "lastError": None,
+}
+
+
+async def _connectivity_entities(hass, connectivity):
+    coordinator = _make_coordinator(hass, [])
+    coordinator.data = KuvaszCoordinatorData(
+        monitors=[], stats={}, connectivity=connectivity
+    )
+    entities = await _setup_integration(hass, coordinator)
+    return [e for e in entities if e.unique_id.endswith("_outbound_connectivity")]
+
+
+class TestConnectivityBinarySensor:
+    async def test_not_created_for_older_versions(self, hass):
+        assert await _connectivity_entities(hass, None) == []
+
+    async def test_on_while_connected(self, hass):
+        (sensor,) = await _connectivity_entities(hass, CONNECTIVITY_UP)
+        assert sensor.unique_id == "kuvasz_uptime_test_entry_outbound_connectivity"
+        assert sensor.device_class == BinarySensorDeviceClass.CONNECTIVITY
+        assert sensor.is_on is True
+        assert sensor.extra_state_attributes == {
+            "checks_suspended": False,
+            "down_since": None,
+            "last_error": None,
+            "last_checked_at": "2024-01-01T01:00:00Z",
+        }
+
+    async def test_off_while_disconnected(self, hass):
+        down = {
+            **CONNECTIVITY_UP,
+            "state": "DOWN",
+            "checksSuspended": True,
+            "downSince": "2024-01-01T00:55:00Z",
+            "lastError": "Network is unreachable",
+        }
+        (sensor,) = await _connectivity_entities(hass, down)
+        assert sensor.is_on is False
+        attrs = sensor.extra_state_attributes
+        assert attrs["checks_suspended"] is True
+        assert attrs["down_since"] == "2024-01-01T00:55:00Z"
+        assert attrs["last_error"] == "Network is unreachable"
+
+    async def test_unknown_before_the_first_check(self, hass):
+        (sensor,) = await _connectivity_entities(
+            hass, {**CONNECTIVITY_UP, "state": "UNKNOWN"}
+        )
+        assert sensor.is_on is None
+
+    async def test_belongs_to_the_server_device(self, hass):
+        (sensor,) = await _connectivity_entities(hass, CONNECTIVITY_UP)
+        assert sensor.device_info["identifiers"] == {(DOMAIN, "test_entry_server")}
+
+    async def test_last_check_time_is_not_recorded(self, hass):
+        (sensor,) = await _connectivity_entities(hass, CONNECTIVITY_UP)
+        assert "last_checked_at" in sensor._unrecorded_attributes  # noqa: SLF001
