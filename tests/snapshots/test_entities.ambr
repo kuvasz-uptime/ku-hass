@@ -49,6 +49,60 @@
     'state': 'on',
   })
 # ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_dns_my_domain_in_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.kuvasz_dns_my_domain_in_maintenance',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In Maintenance',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_dns_my_domain_in_maintenance',
+    'supported_features': 0,
+    'translation_key': 'in_maintenance',
+    'unique_id': 'kuvasz_uptime_test_entry_dns_50_in_maintenance',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_dns_my_domain_in_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'active_windows': list([
+      ]),
+      'ends_at': None,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Domain In Maintenance',
+      'next_start': None,
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.kuvasz_dns_my_domain_in_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_dns_my_domain_uptime_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -89,8 +143,10 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_dns_my_domain_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': None,
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'drift_detection_enabled': True,
       'drift_record_types': list([
         'NS',
@@ -100,8 +156,11 @@
       'failure_count_threshold': 1,
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Domain Uptime Status',
       'host': 'example.com',
+      'include_all_sections': False,
       'last_uptime_check': '2024-01-01T01:00:00Z',
       'latency_threshold_ms': 1000,
+      'meta_values': dict({
+      }),
       'metrics_history_enabled': True,
       'next_uptime_check': '2024-01-01T01:01:00Z',
       'record_matchers': list([
@@ -165,7 +224,7 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_docker_my_container_enabled-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Enabled',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Enabled',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.kuvasz_docker_my_container_enabled',
@@ -173,6 +232,60 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_docker_my_container_in_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.kuvasz_docker_my_container_in_maintenance',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In Maintenance',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_docker_my_container_in_maintenance',
+    'supported_features': 0,
+    'translation_key': 'in_maintenance',
+    'unique_id': 'kuvasz_uptime_test_entry_docker_60_in_maintenance',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_docker_my_container_in_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'active_windows': list([
+      ]),
+      'ends_at': None,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres In Maintenance',
+      'next_start': None,
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.kuvasz_docker_my_container_in_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
   })
 # ---
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_docker_my_container_uptime_status-entry]
@@ -215,16 +328,23 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_docker_my_container_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': None,
       'container': 'postgres',
+      'container_created_at': '2024-01-01T00:00:00Z',
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': 'Postgres',
       'docker_host': 'local',
       'failure_count_threshold': 1,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Uptime Status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Uptime Status',
       'image': 'postgres:17',
       'last_uptime_check': '2024-01-01T01:00:00Z',
+      'meta_values': dict({
+        'app': 'postgres',
+      }),
       'metrics_history_enabled': True,
       'next_uptime_check': '2024-01-01T01:01:00Z',
+      'restart_alert_enabled': True,
       'timeout_ms': 5000,
       'updated_at': '2024-01-02T00:00:00Z',
       'uptime_check_interval': 60,
@@ -287,6 +407,60 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_http_down_service_in_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.kuvasz_http_down_service_in_maintenance',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In Maintenance',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_http_down_service_in_maintenance',
+    'supported_features': 0,
+    'translation_key': 'in_maintenance',
+    'unique_id': 'kuvasz_uptime_test_entry_http_2_in_maintenance',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_http_down_service_in_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'active_windows': list([
+      ]),
+      'ends_at': None,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Down Service In Maintenance',
+      'next_start': None,
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.kuvasz_http_down_service_in_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
   })
 # ---
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_http_down_service_ssl_status-entry]
@@ -387,8 +561,10 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_http_down_service_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': 'Websites',
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'expected_keyword': None,
       'expected_keyword_case_sensitive': False,
       'expected_keyword_negated': False,
@@ -401,6 +577,10 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Down Service Uptime Status',
       'last_uptime_check': '2024-01-01T01:00:00Z',
       'latency_history_enabled': True,
+      'meta_values': dict({
+        'customer': 'acme',
+        'host': 'example.com',
+      }),
       'next_uptime_check': '2024-01-01T01:01:00Z',
       'request_method': 'GET',
       'response_time_threshold_millis': None,
@@ -466,6 +646,60 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_http_my_website_in_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.kuvasz_http_my_website_in_maintenance',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In Maintenance',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_http_my_website_in_maintenance',
+    'supported_features': 0,
+    'translation_key': 'in_maintenance',
+    'unique_id': 'kuvasz_uptime_test_entry_http_1_in_maintenance',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_http_my_website_in_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'active_windows': list([
+      ]),
+      'ends_at': None,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Website In Maintenance',
+      'next_start': None,
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.kuvasz_http_my_website_in_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
   })
 # ---
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_http_my_website_ssl_status-entry]
@@ -566,8 +800,10 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_http_my_website_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': 'Websites',
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'expected_keyword': None,
       'expected_keyword_case_sensitive': False,
       'expected_keyword_negated': False,
@@ -580,6 +816,10 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Website Uptime Status',
       'last_uptime_check': '2024-01-01T01:00:00Z',
       'latency_history_enabled': True,
+      'meta_values': dict({
+        'customer': 'acme',
+        'host': 'example.com',
+      }),
       'next_uptime_check': '2024-01-01T01:01:00Z',
       'request_method': 'GET',
       'response_time_threshold_millis': None,
@@ -687,12 +927,15 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_icmp_my_server_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': None,
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'failure_count_threshold': 1,
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Server Uptime Status',
       'host': '192.168.1.1',
       'last_uptime_check': '2024-01-01T01:00:00Z',
+      'meta_values': None,
       'metrics_history_enabled': True,
       'next_uptime_check': '2024-01-01T01:01:00Z',
       'packet_count': 3,
@@ -801,13 +1044,17 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_push_my_cron_job_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': None,
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'failure_count_threshold': 1,
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Cron Job Uptime Status',
       'grace_period': 60,
+      'heartbeat_history_enabled': None,
       'heartbeat_interval': 300,
       'last_uptime_check': '2024-01-01T01:00:00Z',
+      'meta_values': None,
       'next_expected_heartbeat': '2024-01-01T01:05:00Z',
       'updated_at': None,
       'uptime_error': None,
@@ -871,6 +1118,61 @@
     'state': 'on',
   })
 # ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_tcp_my_database_in_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.kuvasz_tcp_my_database_in_maintenance',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In Maintenance',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_tcp_my_database_in_maintenance',
+    'supported_features': 0,
+    'translation_key': 'in_maintenance',
+    'unique_id': 'kuvasz_uptime_test_entry_tcp_40_in_maintenance',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.kuvasz_tcp_my_database_in_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'active_windows': list([
+        'Database upgrade',
+      ]),
+      'ends_at': '2024-01-01T02:30:00+00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Database In Maintenance',
+      'next_start': '2024-01-02T03:00:00+00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.kuvasz_tcp_my_database_in_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_tcp_my_database_uptime_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -911,13 +1213,17 @@
 # name: test_entities[binary_sensor][binary_sensor.kuvasz_tcp_my_database_uptime_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'category': None,
       'created_at': '2024-01-01T00:00:00Z',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'display_name': None,
       'failure_count_threshold': 1,
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Database Uptime Status',
       'host': '192.168.1.2',
       'last_uptime_check': '2024-01-01T01:00:00Z',
       'latency_threshold_ms': 1000,
+      'meta_values': dict({
+      }),
       'metrics_history_enabled': True,
       'next_uptime_check': '2024-01-01T01:01:00Z',
       'port': 5432,
@@ -929,6 +1235,61 @@
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.kuvasz_tcp_my_database_uptime_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.test_instance_outbound_connectivity-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.test_instance_outbound_connectivity',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Outbound Connectivity',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
+    'original_icon': None,
+    'original_name': 'Outbound Connectivity',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'outbound_connectivity',
+    'unique_id': 'kuvasz_uptime_test_entry_outbound_connectivity',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.test_instance_outbound_connectivity-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'checks_suspended': False,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      'down_since': None,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Test Instance Outbound Connectivity',
+      'last_checked_at': '2024-01-01T01:00:00Z',
+      'last_error': None,
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.test_instance_outbound_connectivity',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -1095,7 +1456,7 @@
 # name: test_entities[sensor][sensor.kuvasz_docker_my_container_average_cpu_usage-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Average CPU Usage',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Average CPU Usage',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
@@ -1156,7 +1517,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'data_size',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Average Memory Usage',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Average Memory Usage',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfInformation.MEBIBYTES: 'MiB'>,
     }),
@@ -1166,6 +1527,59 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '100.0',
+  })
+# ---
+# name: test_entities[sensor][sensor.kuvasz_docker_my_container_restart_count-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.TOTAL_INCREASING: 'total_increasing'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.kuvasz_docker_my_container_restart_count',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Restart Count',
+    'platform': 'kuvasz_uptime',
+    'previous_unique_id': None,
+    'suggested_object_id': 'kuvasz_docker_my_container_restart_count',
+    'supported_features': 0,
+    'translation_key': 'restart_count',
+    'unique_id': 'kuvasz_uptime_test_entry_docker_60_restart_count',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.kuvasz_docker_my_container_restart_count-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Restart Count',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.TOTAL_INCREASING: 'total_increasing'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.kuvasz_docker_my_container_restart_count',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2',
   })
 # ---
 # name: test_entities[sensor][sensor.kuvasz_docker_my_container_uptime_ratio-entry]
@@ -1213,7 +1627,7 @@
 # name: test_entities[sensor][sensor.kuvasz_docker_my_container_uptime_ratio-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Uptime Ratio',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Uptime Ratio',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
@@ -2042,7 +2456,7 @@
 # name: test_entities[switch][switch.kuvasz_docker_my_container_enabled-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'My Container Enabled',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Postgres Enabled',
     }),
     'context': <ANY>,
     'entity_id': 'switch.kuvasz_docker_my_container_enabled',

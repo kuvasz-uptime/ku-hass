@@ -315,6 +315,57 @@ class TestDockerSwitch:
         )
 
 
+class TestEnabledSwitchShowsChangesAtOnce:
+    """A refresh within the coordinator's cooldown is delayed by seconds."""
+
+    async def test_switching_off_and_back_on_shows_each_state(self, hass):
+        coordinator = _make_coordinator(hass, [{**DNS_MONITOR_UP}])
+        # The refreshes are delayed, as they are within the cooldown.
+        coordinator.async_request_refresh = AsyncMock()
+        (switch,) = await _setup_integration(hass, coordinator)
+
+        await switch.async_turn_off()
+        assert switch.is_on is False
+        await switch.async_turn_on()
+        assert switch.is_on is True
+
+    async def test_change_reaches_every_entity_of_the_monitor(self, hass):
+        coordinator = _make_coordinator(hass, [{**DNS_MONITOR_UP}])
+        coordinator.async_request_refresh = AsyncMock()
+        listener = MagicMock()
+        coordinator.async_add_listener(listener)
+        (switch,) = await _setup_integration(hass, coordinator)
+
+        await switch.async_turn_off()
+
+        assert coordinator.data.monitor("dns", 50)["enabled"] is False
+        assert coordinator.data.monitors[0]["enabled"] is False
+        listener.assert_called()
+        coordinator.async_request_refresh.assert_awaited_once()
+
+    async def test_fetched_data_is_not_changed(self, hass):
+        """The monitor is replaced, not edited, so earlier data stays as it was."""
+        fetched = {**DNS_MONITOR_UP}
+        coordinator = _make_coordinator(hass, [fetched])
+        coordinator.async_request_refresh = AsyncMock()
+        (switch,) = await _setup_integration(hass, coordinator)
+
+        await switch.async_turn_off()
+
+        assert fetched["enabled"] is True
+        assert DNS_MONITOR_UP["enabled"] is True
+
+    async def test_other_monitors_are_untouched(self, hass):
+        coordinator = _make_coordinator(hass, [{**DNS_MONITOR_UP}, {**TCP_MONITOR_UP}])
+        coordinator.async_request_refresh = AsyncMock()
+        switches = await _setup_integration(hass, coordinator)
+        dns = next(s for s in switches if "_dns_" in s.unique_id)
+
+        await dns.async_turn_off()
+
+        assert coordinator.data.monitor("tcp", 40)["enabled"] is True
+
+
 class TestEnabledSwitchErrors:
     @pytest.mark.parametrize(
         ("action", "translation_key"),
@@ -340,6 +391,8 @@ class TestEnabledSwitchErrors:
             "error": "API error 500",
         }
         coordinator.async_request_refresh.assert_not_awaited()
+        # A change Kuvasz rejected isn't shown.
+        assert entities[0].is_on is True
 
     async def test_auth_error_starts_reauth(self, hass):
         coordinator = _make_coordinator(hass, [HTTP_MONITOR_UP])

@@ -99,6 +99,12 @@
       },
       "enabled": {
         "name": "Enabled"
+      },
+      "in_maintenance": {
+        "name": "In Maintenance"
+      },
+      "outbound_connectivity": {
+        "name": "Outbound Connectivity"
       }
     },
     "sensor": {
@@ -116,6 +122,9 @@
       },
       "average_memory_usage": {
         "name": "Average Memory Usage"
+      },
+      "restart_count": {
+        "name": "Restart Count"
       },
       "ssl_valid_until": {
         "name": "SSL Valid Until"

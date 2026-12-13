@@ -310,6 +310,27 @@ class TestConfigFlowStep2:
         assert any("HTTP" in label for label in option_labels)
         assert any("PUSH" in label for label in option_labels)
 
+    async def test_monitor_options_show_display_names(self, hass):
+        monitors = [{**HTTP_MONITOR_UP, "displayName": "Shop"}, PUSH_MONITOR_UP]
+        with patch(
+            "custom_components.kuvasz_uptime.config_flow.KuvaszClient"
+        ) as MockClient:
+            instance = MockClient.return_value
+            instance.get_settings = AsyncMock(return_value=SETTINGS_RESPONSE)
+            instance.get_all_monitors = AsyncMock(return_value=monitors)
+
+            result = await _start_flow(hass)
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], CREDENTIALS
+            )
+
+        selector_config = next(iter(result["data_schema"].schema.values())).config
+        assert [o["label"] for o in selector_config["options"]] == [
+            # Display names needn't be unique, so the name is shown too.
+            "Shop (My Website, HTTP)",
+            "My Cron Job (PUSH)",
+        ]
+
     async def test_empty_monitor_list_shows_form(self, hass):
         with patch(
             "custom_components.kuvasz_uptime.config_flow.KuvaszClient"
@@ -801,6 +822,19 @@ class TestReconfigureFlow:
         entry, result = await self._reconfigure_with_device(
             hass, HTTP_MONITOR_UP["name"], "http://10.0.0.7:8080"
         )
+
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data["host"] == "http://10.0.0.7:8080"
+
+    async def test_device_named_after_a_display_name_matches(
+        self, hass, mock_setup_entry
+    ):
+        """Devices carry the display name of their monitor, if it has one."""
+        monitors = [{**HTTP_MONITOR_UP, "displayName": "Shop"}, PUSH_MONITOR_UP]
+        with patch(f"{__name__}.ALL_MONITORS", monitors):
+            entry, result = await self._reconfigure_with_device(
+                hass, "Shop", "http://10.0.0.7:8080"
+            )
 
         assert result["reason"] == "reconfigure_successful"
         assert entry.data["host"] == "http://10.0.0.7:8080"

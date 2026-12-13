@@ -11,7 +11,7 @@ from homeassistant.util import slugify
 
 from .const import DOMAIN
 from .coordinator import KuvaszCoordinator
-from .monitor_types import MONITOR_TYPES_BY_KEY, monitor_key
+from .monitor_types import MONITOR_TYPES_BY_KEY, monitor_key, monitor_label
 
 MANUFACTURER = "Kuvasz Uptime"
 
@@ -56,7 +56,9 @@ class KuvaszMonitorEntity(CoordinatorEntity[KuvaszCoordinator]):
         super().__init__(coordinator)
         self._monitor_id: int = monitor["id"]
         self._monitor_type: str = monitor["_type"]
+        # The unique name keeps the entity IDs stable; the label is what's shown.
         self._monitor_name: str = monitor["name"]
+        self._monitor_label: str = monitor_label(monitor)
 
     def _build_unique_id(self, key: str) -> str:
         """Return a globally unique entity ID scoped to this config entry."""
@@ -100,7 +102,7 @@ class KuvaszMonitorEntity(CoordinatorEntity[KuvaszCoordinator]):
                     self._instance_key, self._monitor_type, self._monitor_id
                 )
             },
-            name=self._monitor_name,
+            name=self._monitor_label,
             manufacturer=MANUFACTURER,
             model=f"{type_label} Monitor",
             entry_type=DeviceEntryType.SERVICE,

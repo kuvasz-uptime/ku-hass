@@ -46,7 +46,7 @@ from .const import (
 )
 from .coordinator import entry_value
 from .entity import monitor_device_identifier, server_device_identifier
-from .monitor_types import monitor_key, supported_monitor_types
+from .monitor_types import monitor_key, monitor_label, supported_monitor_types
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -127,13 +127,19 @@ async def _async_validate_connection(
 
 
 def _is_same_monitor(old: Mapping[str, Any], new: Mapping[str, Any]) -> bool:
-    """Compare creation times when both sides know them, else names."""
+    """
+    Compare creation times when both sides know them, else names.
+
+    A device name is the monitor's display name if it has one, or its name if
+    it hasn't (or the device predates display names), so either one matches.
+    """
     # Kuvasz renders timestamps in the server's timezone, so compare instants.
     old_created = dt_util.parse_datetime(old.get("createdAt") or "")
     new_created = dt_util.parse_datetime(new.get("createdAt") or "")
     if old_created is not None and new_created is not None:
         return old_created == new_created
-    return old.get("name") == new.get("name")
+    old_name = old.get("name")
+    return old_name is not None and old_name in (new["name"], monitor_label(new))
 
 
 def _is_same_instance(
@@ -177,6 +183,20 @@ def _is_same_instance(
     return not known or matches * 2 > len(known)
 
 
+def _monitor_option_label(monitor: dict[str, Any]) -> str:
+    """
+    Label a monitor in the picker, e.g. "Shop (shop-prod, HTTP)".
+
+    Display names don't have to be unique, so a monitor that has one also shows
+    its name, which is.
+    """
+    monitor_type = monitor["_type"].upper()
+    label = monitor_label(monitor)
+    if label != monitor["name"]:
+        return f"{label} ({monitor['name']}, {monitor_type})"
+    return f"{label} ({monitor_type})"
+
+
 def _build_monitors_schema(
     monitors: list[dict[str, Any]],
     current_scan_interval: int,
@@ -188,7 +208,7 @@ def _build_monitors_schema(
     options: list[SelectOptionDict] = [
         {
             "value": monitor_key(m["_type"], m["id"]),
-            "label": f"{m['name']} ({m['_type'].upper()})",
+            "label": _monitor_option_label(m),
         }
         for m in monitors
     ]

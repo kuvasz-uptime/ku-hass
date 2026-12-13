@@ -41,8 +41,8 @@ from tests.conftest import (
 #   TCP (metrics disabled):  uptime_pct (1)
 #   DNS (metrics on):        uptime_pct, avg_response (2)
 #   DNS (metrics disabled):  uptime_pct (1)
-#   Docker (metrics on):     uptime_pct, avg_cpu, avg_memory (3)
-#   Docker (metrics off):    uptime_pct (1)
+#   Docker (metrics on):     uptime_pct, avg_cpu, avg_memory, restart_count (4)
+#   Docker (metrics off):    uptime_pct, restart_count (2)
 HTTP_SSL_SENSOR_COUNT = 3
 HTTP_NO_SSL_SENSOR_COUNT = 2
 PUSH_SENSOR_COUNT = 2
@@ -52,8 +52,8 @@ TCP_METRICS_SENSOR_COUNT = 2
 TCP_NO_METRICS_SENSOR_COUNT = 1
 DNS_METRICS_SENSOR_COUNT = 2
 DNS_NO_METRICS_SENSOR_COUNT = 1
-DOCKER_METRICS_SENSOR_COUNT = 3
-DOCKER_NO_METRICS_SENSOR_COUNT = 1
+DOCKER_METRICS_SENSOR_COUNT = 4
+DOCKER_NO_METRICS_SENSOR_COUNT = 2
 
 
 def _make_coordinator(hass, monitors, stats_map=None):
@@ -644,3 +644,30 @@ class TestDockerSensors:
         assert (
             mem.unique_id == "kuvasz_uptime_test_entry_docker_60_average_memory_usage"
         )
+
+
+class TestDockerRestartCount:
+    async def test_restart_count(self, hass):
+        coordinator = _make_coordinator(hass, [DOCKER_MONITOR_UP])
+        entities = await _setup_integration(hass, coordinator)
+
+        sensor = next(e for e in entities if e.unique_id.endswith("_restart_count"))
+        assert sensor.unique_id == "kuvasz_uptime_test_entry_docker_60_restart_count"
+        assert sensor.entity_id == "sensor.kuvasz_docker_my_container_restart_count"
+        assert sensor.native_value == 2
+        assert sensor.state_class == SensorStateClass.TOTAL_INCREASING
+
+    async def test_unknown_before_the_first_inspection(self, hass):
+        monitor = {**DOCKER_MONITOR_UP, "restartCount": None}
+        coordinator = _make_coordinator(hass, [monitor])
+        entities = await _setup_integration(hass, coordinator)
+
+        sensor = next(e for e in entities if e.unique_id.endswith("_restart_count"))
+        assert sensor.native_value is None
+
+    async def test_not_created_for_older_versions(self, hass):
+        monitor = {k: v for k, v in DOCKER_MONITOR_UP.items() if k != "restartCount"}
+        coordinator = _make_coordinator(hass, [monitor])
+        entities = await _setup_integration(hass, coordinator)
+
+        assert not [e for e in entities if "restart_count" in e.unique_id]
