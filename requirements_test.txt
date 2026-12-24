@@ -1,6 +1,6 @@
 aiohttp
 # Match homeassistant's package_constraints.txt (pip doesn't apply it); newer releases break the test harness's bluetooth mocks
-habluetooth==7.1.2
+habluetooth==10.0.1
 mypy==2.5.0
 pytest
 pytest-asyncio
